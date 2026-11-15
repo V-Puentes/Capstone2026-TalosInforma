@@ -20,7 +20,7 @@ for s, i, j in pares[:20]:
     print(f"  {s:.2f}  {articulos[i]['titulo'][:55]!r}  <->  {articulos[j]['titulo'][:55]!r}")
 
 print("\nEventos con más de un medio según el umbral:")
-for u in (0.10, 0.12, 0.15, 0.20, 0.30, 0.45):
+for u in (0.04, 0.05, 0.06, 0.08, 0.10, 0.15, 0.20, 0.45):
     ev = cluster_articles(articulos, u)
     multi = [e for e in ev if len({n["medio_id"] for n in e["noticias"]}) > 1]
     mayor = max(len(e["noticias"]) for e in ev)

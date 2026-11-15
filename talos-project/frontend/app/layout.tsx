@@ -9,7 +9,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   title: { default: "Talos Informa", template: "%s | Talos Informa" },
   description:
-    "Talos agrupa las noticias de un mismo hecho publicadas por diez medios chilenos y muestra cómo se reparte su cobertura entre izquierda, centro y derecha.",
+    "Talos agrupa las noticias de un mismo hecho publicadas por 21 medios chilenos y muestra cómo se reparte su cobertura entre izquierda, centro y derecha.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

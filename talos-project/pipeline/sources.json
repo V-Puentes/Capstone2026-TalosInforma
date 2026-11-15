@@ -4,69 +4,167 @@
     "nombre": "El Libero",
     "url_seccion": "https://ellibero.cl/actualidad/",
     "selector_articulo": "h2 a, h3 a, article a, .card-title a, a[href*='ellibero.cl/actualidad/'], a[href*='ellibero.cl/opinion/']",
-    "sesgo": "Right"
+    "sesgo": "Right",
+    "fuente_orientacion": "PUCV 2026 (Mellado y Cruz), pp. 49-50; Cuadernos.info 61 (2025)"
   },
   {
     "id": 2,
     "nombre": "Emol",
     "url_seccion": "https://www.emol.com/nacional/",
     "selector_articulo": "h3 a",
-    "sesgo": "Right"
+    "sesgo": "Right",
+    "fuente_orientacion": "PUCV 2026 (Mellado y Cruz), pp. 49-50"
   },
   {
     "id": 3,
     "nombre": "Ex-Ante",
     "url_seccion": "https://www.ex-ante.cl/",
     "selector_articulo": "h2 a, h3 a, article a",
-    "sesgo": "Right"
+    "sesgo": "Right",
+    "fuente_orientacion": "El Ciudadano (Indey, 25-08-2022): 'ligado a los sectores más conservadores'; su fundador lo define 'de centro' pero 'de derecha en economía' (Diario Financiero, 24-10-2020)"
   },
   {
     "id": 4,
     "nombre": "TVN",
     "url_seccion": "https://www.24horas.cl/actualidad/nacional",
     "selector_articulo": "article a",
-    "sesgo": "Center"
+    "sesgo": "Center",
+    "fuente_orientacion": "PUCV 2026 (Mellado y Cruz), pp. 49-50: percepción dividida entre izquierda, centro y derecha"
   },
   {
     "id": 5,
     "nombre": "CNN",
     "url_seccion": "https://www.cnnchile.com/pais/",
     "selector_articulo": "main a, article a, .inner-item a, h2 a",
-    "sesgo": "Center"
+    "sesgo": "Center",
+    "fuente_orientacion": "PUCV 2026 (Mellado y Cruz), pp. 49-50: percepción dividida; PUCV 2025: centro"
   },
   {
     "id": 6,
     "nombre": "Publimetro",
     "url_seccion": "https://www.publimetro.cl/noticias/",
     "selector_articulo": "article h2 a",
-    "sesgo": "Center"
+    "sesgo": "Center",
+    "fuente_orientacion": "PUCV 2026 (Mellado y Cruz), pp. 49-50"
   },
   {
     "id": 7,
     "nombre": "Radio Cooperativa",
     "url_seccion": "https://www.cooperativa.cl/",
     "selector_articulo": ".titular a, article a",
-    "sesgo": "Center"
+    "sesgo": "Center",
+    "fuente_orientacion": "PUCV 2026 (Mellado y Cruz), pp. 49-50"
   },
   {
     "id": 8,
     "nombre": "El Ciudadano",
     "url_seccion": "https://www.elciudadano.com/chile/",
     "selector_articulo": "article h2 a",
-    "sesgo": "Left"
+    "sesgo": "Left",
+    "fuente_orientacion": "Cuadernos.info 61 (2025); autodefinición en 'Quiénes somos'"
   },
   {
     "id": 9,
     "nombre": "El Siglo",
     "url_seccion": "https://elsiglo.cl/",
     "selector_articulo": "h3.entry-title a, article a",
-    "sesgo": "Left"
+    "sesgo": "Left",
+    "fuente_orientacion": "Órgano oficial del Partido Comunista de Chile"
   },
   {
-    "id": 10,
-    "nombre": "Interferencia",
-    "url_seccion": "https://interferencia.cl/",
-    "selector_articulo": "h2 a",
-    "sesgo": "Left"
+    "id": 11,
+    "nombre": "La Tercera",
+    "url_seccion": "https://www.latercera.com/canal/nacional/",
+    "selector_articulo": "h1 a, h2 a, h3 a, article a",
+    "sesgo": "Right",
+    "fuente_orientacion": "PUCV 2026 (Mellado y Cruz), pp. 49-50"
+  },
+  {
+    "id": 12,
+    "nombre": "BioBioChile",
+    "url_seccion": "https://www.biobiochile.cl/lista/categorias/nacional",
+    "selector_articulo": "h1 a, h2 a, h3 a, article a",
+    "sesgo": "Right",
+    "fuente_orientacion": "PUCV 2026 (Mellado y Cruz), pp. 49-50; PUCV 2025: promedio 4,76 de 7"
+  },
+  {
+    "id": 13,
+    "nombre": "T13",
+    "url_seccion": "https://www.t13.cl/",
+    "selector_articulo": "h1 a, h2 a, h3 a, article a",
+    "sesgo": "Right",
+    "fuente_orientacion": "PUCV 2026 (Mellado y Cruz), pp. 49-50 (Canal 13)"
+  },
+  {
+    "id": 14,
+    "nombre": "Meganoticias",
+    "url_seccion": "https://www.meganoticias.cl/nacional/",
+    "selector_articulo": "h1 a, h2 a, h3 a, article a",
+    "sesgo": "Right",
+    "fuente_orientacion": "PUCV 2026 (Mellado y Cruz), pp. 49-50 (Mega)"
+  },
+  {
+    "id": 15,
+    "nombre": "Radio Agricultura",
+    "url_seccion": "https://www.radioagricultura.cl/nacional/",
+    "selector_articulo": "h1 a, h2 a, h3 a, article a",
+    "sesgo": "Right",
+    "fuente_orientacion": "PUCV 2026 (Mellado y Cruz), pp. 49-50"
+  },
+  {
+    "id": 16,
+    "nombre": "ADN Radio",
+    "url_seccion": "https://www.adnradio.cl/nacional/",
+    "selector_articulo": "h1 a, h2 a, h3 a, article a",
+    "sesgo": "Center",
+    "fuente_orientacion": "PUCV 2026 (Mellado y Cruz), pp. 49-50"
+  },
+  {
+    "id": 17,
+    "nombre": "CHV Noticias",
+    "url_seccion": "https://www.chilevision.cl/noticias/",
+    "selector_articulo": "h1 a, h2 a, h3 a, article a",
+    "sesgo": "Center",
+    "fuente_orientacion": "PUCV 2026 (Mellado y Cruz), pp. 49-50 (Chilevisión): percepción dividida"
+  },
+  {
+    "id": 18,
+    "nombre": "El Mostrador",
+    "url_seccion": "https://www.elmostrador.cl/categoria/pais/",
+    "selector_articulo": "h1 a, h2 a, h3 a, article a",
+    "sesgo": "Left",
+    "fuente_orientacion": "PUCV 2026 (Mellado y Cruz), pp. 49-50: más cercano a la izquierda; PUCV 2025: promedio 3,59 de 7"
+  },
+  {
+    "id": 19,
+    "nombre": "The Clinic",
+    "url_seccion": "https://www.theclinic.cl/",
+    "selector_articulo": "h1 a, h2 a, h3 a, article a",
+    "sesgo": "Left",
+    "fuente_orientacion": "PUCV 2026 (Mellado y Cruz), pp. 49-50"
+  },
+  {
+    "id": 20,
+    "nombre": "El Desconcierto",
+    "url_seccion": "https://eldesconcierto.cl/",
+    "selector_articulo": "h1 a, h2 a, h3 a, article a",
+    "sesgo": "Left",
+    "fuente_orientacion": "PUCV 2026 (Mellado y Cruz), pp. 49-50"
+  },
+  {
+    "id": 21,
+    "nombre": "CIPER",
+    "url_seccion": "https://www.ciperchile.cl/",
+    "selector_articulo": "h1 a, h2 a, h3 a, article a",
+    "sesgo": "Left",
+    "fuente_orientacion": "PUCV 2026 (Mellado y Cruz), pp. 49-50"
+  },
+  {
+    "id": 22,
+    "nombre": "La Izquierda Diario Chile",
+    "url_seccion": "https://www.laizquierdadiario.cl/",
+    "selector_articulo": "h1 a, h2 a, h3 a, article a",
+    "sesgo": "Left",
+    "fuente_orientacion": "Medio del Partido de Trabajadores Revolucionarios (autodefinición)"
   }
 ]

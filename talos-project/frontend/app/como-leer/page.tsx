@@ -37,7 +37,7 @@ export default function ComoLeerPage() {
 
       <Bloque titulo="Qué es un hecho">
         <p>
-          Cada día Talos recolecta noticias públicas de diez medios nacionales y agrupa las que hablan de un mismo hecho
+          Cada día Talos recolecta noticias públicas de 21 medios nacionales y agrupa las que hablan de un mismo hecho
           comparando su vocabulario. Un hecho puede reunir noticias de uno o de varios medios.
         </p>
       </Bloque>

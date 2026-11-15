@@ -2,6 +2,7 @@ import json
 import os
 import time
 from nlp_engine import analyze_article
+from schemas import AnalisisNoticia
 
 
 def es_url_valida(url, cuerpo):
@@ -13,12 +14,21 @@ def es_url_valida(url, cuerpo):
     return True
 
 
+def analisis_valido(a):
+    """Solo se reutiliza un análisis previo si cumple el esquema y no es un valor de relleno."""
+    try:
+        AnalisisNoticia.model_validate(a)
+    except Exception:
+        return False
+    return a.get("resumen_puntos") != ["Noticia procesada por pipeline."]
+
+
 def run_nlp():
     previos = {}
     if os.path.exists("processed_events.json"):
         for e in json.load(open("processed_events.json", encoding="utf-8")):
             for n in e.get("noticias", []):
-                if n.get("analisis"):
+                if n.get("analisis") and analisis_valido(n["analisis"]):
                     previos[n["url"]] = n["analisis"]
 
     eventos = json.load(open("clustered_news.json", encoding="utf-8"))

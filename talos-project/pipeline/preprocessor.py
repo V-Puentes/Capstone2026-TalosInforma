@@ -19,11 +19,21 @@ def clean_text(text: str) -> str:
     cleaned_words = [word for word in words if word not in stop_words]
     return " ".join(cleaned_words)
 
+def limpiar_titulo(titulo: str) -> str:
+    """Quita prefijos como [Fotos] o [Audio] y el sufijo ' - Nombre del medio'."""
+    titulo = re.sub(r'^\s*(\[[^\]]*\]\s*)+', '', titulo or '')
+    titulo = re.sub(r'\s+[-|–]\s+[^-|–]{2,30}$', '', titulo)
+    return titulo.strip()
+
+
+def limpiar_cuerpo(cuerpo: str) -> str:
+    """Conserva solo los párrafos reales (20 palabras o más); descarta titulares de
+    otras noticias, menús y rótulos como 'Fotos Destacadas'."""
+    return " ".join(l for l in (cuerpo or "").split("\n") if len(l.split()) >= 20)
+
+
 def prepare_for_clustering(article: dict) -> str:
-    title = article.get("titulo", "")
-    body = article.get("cuerpo", "")
-    # Tomamos el titular y los primeros 300 caracteres (lead)
-    lead = body[:300] if body else ""
-    # Repetimos el título para darle más peso algorítmico
-    combined_text = f"{title} {title} {lead}"
-    return clean_text(combined_text)
+    titulo = limpiar_titulo(article.get("titulo", ""))
+    lead = limpiar_cuerpo(article.get("cuerpo", ""))[:400]
+    # El titular va dos veces para darle más peso que al lead
+    return clean_text(f"{titulo} {titulo} {lead}")
