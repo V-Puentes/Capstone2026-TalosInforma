@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  experimental: {
+  output: "standalone",
     agentFeedback: true,
   },
   cacheComponents: true,
