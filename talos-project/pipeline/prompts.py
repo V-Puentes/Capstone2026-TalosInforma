@@ -33,3 +33,20 @@ Reglas:
 Titular: {article.get("titulo", "")}
 Texto: {cuerpo}
 """
+def build_batch_prompt(articles):
+    partes = []
+    for i, a in enumerate(articles, 1):
+        cuerpo = (a.get("cuerpo") or "")[:1500]
+        partes.append(f"### Noticia {i}\nTitular: {a.get('titulo', '')}\nTexto: {cuerpo}")
+    return (
+        f"Eres un analista de medios. Analiza POR SEPARADO cada una de las {len(articles)} noticias "
+        "de medios chilenos que siguen. No compares ni mezcles información entre noticias.\n\n"
+        "Para cada noticia entrega un objeto con:\n"
+        "- n: el número de la noticia.\n"
+        "- categoria: exactamente una de Política, Economía, Seguridad, Internacional, Sociedad u Otro.\n"
+        "- tono_titular: Positivo, Neutral o Negativo, según la carga del titular.\n"
+        "- subjetividad_score: entero de 1 (objetivo, datos duros) a 10 (altamente subjetivo, opinión).\n"
+        "- resumen_puntos: entre 1 y 3 frases breves con datos verificables de esa noticia.\n\n"
+        "Responde con una lista JSON con exactamente un objeto por noticia, en el mismo orden.\n\n"
+        + "\n\n".join(partes)
+    )

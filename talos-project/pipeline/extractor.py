@@ -18,7 +18,10 @@ def _meta(soup, nombre):
 
 def extract_article_content(url, medio_id, sesgo):
     try:
-        html = requests.get(url, headers=HEADERS, timeout=15).text
+        r = requests.get(url, headers=HEADERS, timeout=15)
+        if not r.encoding or r.encoding.lower() == "iso-8859-1":
+            r.encoding = r.apparent_encoding   # detecta UTF-8 cuando el medio no lo declara
+        html = r.text
     except requests.RequestException as e:
         print(f"[-] No se pudo descargar {url}: {e}")
         return None

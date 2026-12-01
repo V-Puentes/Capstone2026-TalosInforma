@@ -18,6 +18,17 @@ if not PIPELINE_DIR.is_absolute():
 PRIORIDAD = {"Center": 0, "Left": 1, "Right": 1}
 
 
+def sin_nulos(x):
+    """PostgreSQL no acepta el carácter NUL (0x00), que traen algunas páginas: se elimina."""
+    if isinstance(x, str):
+        return x.replace("\x00", "")
+    if isinstance(x, list):
+        return [sin_nulos(v) for v in x]
+    if isinstance(x, dict):
+        return {k: sin_nulos(v) for k, v in x.items()}
+    return x
+
+
 def titulo_evento(noticias):
     return sorted(noticias, key=lambda n: PRIORIDAD.get(n.get("sesgo_politico"), 2))[0]["titulo"]
 
@@ -33,7 +44,7 @@ def cargar_medios(db):
 
 
 def cargar_eventos(db):
-    eventos = json.load(open(PIPELINE_DIR / "processed_events.json", encoding="utf-8"))
+    eventos = sin_nulos(json.load(open(PIPELINE_DIR / "processed_events.json", encoding="utf-8")))
     nuevos_eventos = nuevas_noticias = ampliados = 0
     for event_data in eventos:
         grupo, vistas = [], set()
