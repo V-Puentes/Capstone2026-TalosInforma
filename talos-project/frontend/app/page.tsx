@@ -42,9 +42,9 @@ export default function FeedPage() {
         {datos && (
           <dl className="mt-5 grid grid-cols-3 gap-3 sm:max-w-lg">
             {[
-              ["Hechos", eventos.length],
+              ["Hechos mostrados", eventos.length],
               ["Noticias", noticias],
-              ["Con varios medios", conVarios],
+              ["Cubiertos por + de 1 medio", conVarios],
             ].map(([t, v]) => (
               <div key={t} className="rounded-xl border border-gray-200 bg-white p-3">
                 <dt className="text-xs text-gray-500">{t}</dt>
