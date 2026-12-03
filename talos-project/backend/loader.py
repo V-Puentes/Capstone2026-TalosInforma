@@ -34,28 +34,40 @@ def titulo_evento(noticias):
 
 
 def cargar_medios(db):
+    """Sincroniza la tabla medios con sources.json. Los medios con "activo": false se eliminan
+    de la base si no tienen noticias (tras un --reset nunca tienen)."""
     fuentes = json.load(open(PIPELINE_DIR / "sources.json", encoding="utf-8"))
-    for s in fuentes:
+    activos = [s for s in fuentes if s.get("activo", True)]
+    for s in activos:
         url = urlparse(s["url_seccion"])
         db.merge(Medio(id=str(s["id"]), nombre=s["nombre"],
                        url_base=f"{url.scheme}://{url.netloc}", sesgo_politico=s["sesgo"]))
+    ids_activos = {str(s["id"]) for s in activos}
+    retirados = 0
+    for m in db.query(Medio).all():
+        if m.id not in ids_activos and not db.query(Noticia).filter(Noticia.medio_id == m.id).first():
+            db.delete(m)
+            retirados += 1
     db.commit()
-    print(f"[medios] {len(fuentes)} medios sincronizados")
+    print(f"[medios] {len(activos)} medios activos sincronizados, {retirados} retirados de la base")
+    return ids_activos
 
 
-def cargar_eventos(db):
+def cargar_eventos(db, activos=None):
     eventos = sin_nulos(json.load(open(PIPELINE_DIR / "processed_events.json", encoding="utf-8")))
     nuevos_eventos = nuevas_noticias = ampliados = 0
     for event_data in eventos:
         grupo, vistas = [], set()
         for n in event_data.get("noticias", []):
+            if activos is not None and str(n["medio_id"]) not in activos:
+                continue          # noticia de un medio retirado
             if n["url"] not in vistas:
                 grupo.append(n)
                 vistas.add(n["url"])
         existentes = {n["url"]: db.query(Noticia).filter(Noticia.url_noticia == n["url"]).first()
                       for n in grupo}
         nuevas = [n for n in grupo if existentes[n["url"]] is None]
-        if not nuevas:
+        if not grupo or not nuevas:
             continue
         previa = next((x for x in existentes.values() if x is not None), None)
         if previa:
@@ -96,7 +108,7 @@ if __name__ == "__main__":
     try:
         if "--reset" in sys.argv:
             reiniciar(db)
-        cargar_medios(db)
-        cargar_eventos(db)
+        activos = cargar_medios(db)
+        cargar_eventos(db, activos)
     finally:
         db.close()

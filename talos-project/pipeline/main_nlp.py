@@ -7,6 +7,7 @@ from schemas import AnalisisNoticia
 
 PAUSA = float(os.getenv("PAUSA_GEMINI", "12"))             # segundos entre solicitudes
 POR_SOLICITUD = int(os.getenv("NOTICIAS_POR_SOLICITUD", "8"))
+REANALIZAR = os.getenv("REANALIZAR", "0") == "1"   # 1 = ignora los análisis previos (por ejemplo, tras cambiar el prompt)
 
 
 def es_url_valida(url, cuerpo):
@@ -33,7 +34,7 @@ def guardar(eventos):
 
 def run_nlp():
     previos = {}
-    if os.path.exists("processed_events.json"):
+    if os.path.exists("processed_events.json") and not REANALIZAR:
         for e in json.load(open("processed_events.json", encoding="utf-8")):
             for n in e.get("noticias", []):
                 if n.get("analisis") and analisis_valido(n["analisis"]):

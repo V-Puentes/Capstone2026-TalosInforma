@@ -8,9 +8,9 @@ Proyecto APT de la asignatura Capstone (PTY4614), Ingeniería en Informática, D
 
 ## Descripción
 
-Cada medio cubre los hechos desde su propia línea editorial y el lector rara vez compara coberturas. Talos es un hub de contingencia nacional que recolecta noticias de diez medios chilenos, agrupa las coberturas de un mismo hecho y muestra cómo se reparten entre medios de izquierda, centro y derecha, junto con el tono del titular, un puntaje de subjetividad y un resumen con los datos duros de cada noticia. Su objetivo es que el público general compare coberturas y forme su propio juicio.
+Cada medio cubre los hechos desde su propia línea editorial y el lector rara vez compara coberturas. Talos es un hub de contingencia nacional que recolecta noticias de 17 medios chilenos, agrupa las coberturas de un mismo hecho y muestra cómo se reparten entre medios de izquierda, centro y derecha, junto con el tono del titular, un puntaje de subjetividad y un resumen con los datos duros de cada noticia. Su objetivo es que el público general compare coberturas y forme su propio juicio.
 
-Talos compara coberturas; no califica si un hecho es verdadero ni recomienda medios. La orientación editorial de cada medio no la calcula el modelo de lenguaje: es una asignación del equipo registrada en `sources.json` y respaldada por la literatura (Elejalde et al., 2018; Figueroa-Bustos, 2025) y por la Ley N.º 19.132, como se justifica en la sección 4.2 del informe final 2.6.
+Talos compara coberturas; no califica si un hecho es verdadero ni recomienda medios. La orientación editorial de cada medio no la calcula el modelo de lenguaje: es una asignación del equipo registrada en `sources.json`, donde cada medio anota la fuente que la respalda (por ejemplo, Elejalde et al., 2018; Figueroa-Bustos, 2025).
 
 Talos no opera como una IA generativa tradicional: no redacta noticias ni genera opiniones. El modelo de lenguaje se usa solo para clasificar, medir y resumir, y así promover el pensamiento crítico del usuario.
 
@@ -32,34 +32,35 @@ Talos no opera como una IA generativa tradicional: no redacta noticias ni genera
 | Componente | Tecnologías |
 |---|---|
 | Pipeline de datos | Python, Requests, BeautifulSoup4 y Trafilatura (extracción), NLTK (preprocesamiento), scikit-learn (TF-IDF y similitud de coseno) |
-| Motor NLP | API de Gemini 3.8 Flash (SDK `google-genai`) con temperatura 0, validación con Pydantic y reintentos con Tenacity |
+| Motor NLP | API de Gemini (SDK `google-genai`): 3.5 Flash-Lite como modelo principal y 3.1 Flash-Lite de respaldo, lotes de 5 noticias, temperatura 0, validación con Pydantic y reintentos con Tenacity |
 | Base de datos | PostgreSQL 15 con modelos ORM de SQLAlchemy |
 | API | FastAPI con documentación Swagger y autenticación JWT para administración |
 | Frontend | Next.js, React, Tailwind CSS y Recharts |
-| Infraestructura | Docker Compose para PostgreSQL en local; backend en Render y frontend en Vercel |
-| Pruebas | Pytest (14 casos: 3 del pipeline y 11 de integración de la API); pruebas de rendimiento con Locust planificadas para la Fase 3 |
+| Infraestructura | Docker Compose con base de datos, API, frontend y pipeline; API y base de datos en Render, frontend en Vercel |
+| Pruebas | Pytest (14 casos: 3 del pipeline y 11 de integración de la API), prueba de carga con Locust contra Render y validación manual del motor NLP |
 
 ## Arquitectura
 
-La solución sigue una arquitectura desacoplada por componentes. El pipeline recolecta las noticias de los diez medios, las limpia, las agrupa por hecho y las envía al motor NLP, que devuelve un análisis validado por cada noticia. Los componentes del pipeline se comunican mediante archivos JSON con esquemas fijos; el script `loader.py` carga el resultado en PostgreSQL omitiendo los duplicados, la API REST en FastAPI expone los eventos, los análisis y las estadísticas, y el frontend en Next.js los consume por HTTP.
+La solución sigue una arquitectura desacoplada por componentes. El pipeline recolecta las noticias de los medios activos, las limpia, las agrupa por hecho y las envía al motor NLP, que devuelve un análisis validado por cada noticia. Los componentes del pipeline se comunican mediante archivos JSON con esquemas fijos; el script `loader.py` carga el resultado en PostgreSQL omitiendo los duplicados, la API REST en FastAPI expone los eventos, los análisis y las estadísticas, y el frontend en Next.js los consume por HTTP.
 
 ```text
-                        10 medios nacionales chilenos
-          (sources.json: 3 de izquierda, 4 de centro y 3 de derecha)
+                    17 medios nacionales chilenos activos
+          (sources.json: 5 de izquierda, 5 de centro y 7 de derecha)
                                       │
                      HTML público, respetando robots.txt
                                       │
                                       ▼
     ┌───────────────── PIPELINE: talos-project/pipeline ─────────────────┐
-    │ collector.py      Obtiene las URL de cada medio                    │
+    │ collector.py      Obtiene las URL de cada medio (selector, todos   │
+    │                   los enlaces de la página o feed RSS)             │
     │ extractor.py      BeautifulSoup4, con Trafilatura de respaldo;     │
     │                   descarta textos de menos de 80 palabras          │
     │                   ──▶ raw_news.json                                │
     │ preprocessor.py   Limpieza y stopwords con NLTK                    │
-    │ clustering.py     TF-IDF y similitud de coseno, umbral de 0,15     │
+    │ clustering.py     TF-IDF y coseno, enlace promedio, umbral 0,05    │
     │                   ──▶ clustered_news.json                          │
-    │ nlp_engine.py     Gemini 3.8 Flash, temperatura 0, salida          │
-    │                   validada con Pydantic y reintentos con Tenacity  │
+    │ nlp_engine.py     Gemini Flash-Lite, lotes de 5, temperatura 0,    │
+    │                   salida validada con Pydantic y reintentos        │
     │                   ──▶ processed_events.json                        │
     └────────────────────────────────────────────────────────────────────┘
                                       │
@@ -94,15 +95,19 @@ La solución sigue una arquitectura desacoplada por componentes. El pipeline rec
                                       ▼
                           Usuario (público general)
 
-      En local: PostgreSQL en Docker Compose; API, pipeline y frontend con Python y Node.
+      En local: Docker Compose levanta la base, la API y el frontend; el pipeline corre en su contenedor.
         En la nube: API y base de datos en Render, frontend en Vercel.
 ```
 
 La versión gráfica de este diagrama, el modelo entidad-relación, los diagramas UML y los requisitos no funcionales están en el [Documento de Diseño de Software](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentaci%C3%B3n/Documento_Diseno_Software_Talos.docx) y en la carpeta [Evidencias de documentación](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentaci%C3%B3n).
 
+## Resultados
+
+La recolección del 3 de diciembre de 2026 reunió 565 noticias de 17 medios y formó 285 eventos: 90 reúnen coberturas de varios medios y 62 de más de una orientación. Los 14 casos de Pytest aprueban. La prueba de carga con Locust contra Render (20 usuarios durante un minuto) no tuvo fallos, con una mediana de 2,8 s en el feed; el percentil 95 alcanzó 35 s por la CPU limitada del plan gratuito, y la mejora prevista es un caché del feed. En la validación manual del 1 de diciembre, con 25 noticias etiquetadas por el equipo, el tono asignado por el modelo coincidió en el 72 % de los casos. Ex-Ante, TVN, The Clinic y La Izquierda Diario están configurados pero inactivos (`"activo": false` en `sources.json`), porque bloquean la descarga o tienen muro de pago.
+
 ## Cómo ejecutar en local
 
-Requisitos: Git, Docker con Docker Compose, Python 3.11 o superior y Node.js 20 o superior. Para ejecutar el motor NLP se necesita además una clave de la API de Gemini, que se obtiene gratis en Google AI Studio.
+Requisitos: Git y Docker Desktop (o Docker con Docker Compose). Para el motor NLP se necesita una clave de la API de Gemini, que se obtiene gratis en Google AI Studio.
 
 1. Clonar el repositorio y entrar a la carpeta del proyecto:
 
@@ -111,62 +116,49 @@ Requisitos: Git, Docker con Docker Compose, Python 3.11 o superior y Node.js 20 
    cd Capstone2026-TalosInforma/talos-project
    ```
 
-2. Crear los archivos de entorno a partir de los ejemplos (ninguno de ellos se sube al repositorio):
+2. Crear el archivo de entorno del pipeline y escribir en él la clave `GEMINI_API_KEY` (no se sube al repositorio):
 
    ```bash
-   cp .env.example .env
-   cp backend/.env.example backend/.env
    cp pipeline/.env.example pipeline/.env
    ```
 
-   En `.env` se definen el usuario, la contraseña y la base de PostgreSQL que usa `docker-compose.yml`. En `pipeline/.env` se escribe la clave `GEMINI_API_KEY`. En `backend/.env` se define un valor propio para `SECRET_KEY` y se ajusta `DATABASE_URL` con las mismas credenciales de `.env`.
-
-3. Levantar la base de datos PostgreSQL con Docker Compose:
+3. Construir las imágenes y levantar la base de datos, la API y el frontend:
 
    ```bash
+   docker compose build
+   docker compose build pipeline
    docker compose up -d
    ```
 
-4. Ejecutar el pipeline completo (recolección, clustering y análisis NLP):
+4. Ejecutar el pipeline (recolección, agrupamiento y análisis NLP) y verificar el resultado:
 
    ```bash
-   cd pipeline
-   pip install -r requirements.txt
-   python run_pipeline.py
-   cd ..
+   docker compose run --rm pipeline python main_scraper.py
+   docker compose run --rm pipeline python main_clustering.py
+   docker compose run --rm pipeline python main_nlp.py
+   docker compose run --rm pipeline python verificar_pipeline.py
    ```
 
-5. Instalar el backend, cargar los resultados en la base de datos y levantar la API:
+5. Cargar los resultados en la base de datos:
 
    ```bash
-   cd backend
-   pip install -r requirements.txt
-   python loader.py
-   uvicorn app.main:app --reload
+   docker compose exec backend python loader.py --reset
    ```
 
-6. En otra terminal, levantar el frontend:
+6. Abrir la aplicación en `http://localhost:3000` y la documentación de la API en `http://localhost:8000/docs`.
 
-   ```bash
-   cd frontend
-   npm install
-   NEXT_PUBLIC_API_URL=http://localhost:8000 npm run dev
-   ```
-
-7. Abrir la aplicación en `http://localhost:3000` y la documentación de la API en `http://localhost:8000/docs`.
-
-8. Ejecutar las pruebas:
-
-   Las pruebas de la API usan una base de datos aparte, `talos_test`, cuya URL se indica en la variable `TEST_DATABASE_URL`:
+7. Ejecutar las pruebas. Las de la API usan una base aparte, `talos_test`:
 
    ```bash
    docker compose exec postgres createdb -U talos_user talos_test
    cd backend
-   TEST_DATABASE_URL=postgresql://talos_user:<clave>@localhost:5432/talos_test pytest tests -v
-   cd ../pipeline && pytest test_scrapers.py -v
+   TEST_DATABASE_URL=postgresql://talos_user:<clave>@localhost:5432/talos_test python -m pytest tests -v
+   cd ../pipeline && python -m pytest test_scrapers.py -v
    ```
 
    `test_scrapers.py` consulta los sitios reales de los medios, por lo que necesita conexión a internet.
+
+Para retirar un medio que deja de poder recolectarse basta con cambiar su `"activo"` a `false` en `pipeline/sources.json` y volver a cargar con `loader.py --reset`; no hay que tocar el código.
 
 En producción, el backend en Render usa las variables `DATABASE_URL`, `SECRET_KEY` y `CORS_ORIGINS` (con la URL del frontend), y el frontend en Vercel usa `NEXT_PUBLIC_API_URL` con la URL del backend, sin barra final.
 
@@ -174,14 +166,14 @@ En producción, el backend en Render usa las variables `DATABASE_URL`, `SECRET_K
 
 | Integrante | Rol | Responsabilidades |
 |---|---|---|
-| Valentina Puentes Aránguiz | Datos, backend y motor NLP | Modelo de datos en PostgreSQL, API REST en FastAPI, motor NLP con Gemini y contenerización de la base de datos con Docker Compose |
-| Cristóbal Sotelo Clavería | Pipeline y frontend | Scrapers de los diez medios, preprocesamiento y clustering, frontend en Next.js y despliegue en Vercel |
+| Valentina Puentes Aránguiz | Datos, backend y motor NLP | Modelo de datos en PostgreSQL, API REST en FastAPI, motor NLP con Gemini y contenerización con Docker Compose |
+| Cristóbal Sotelo Clavería | Pipeline y frontend | Scrapers de los medios, preprocesamiento y clustering, frontend en Next.js y despliegue en Vercel |
 
 Ambos integrantes comparten la arquitectura, los diagramas UML, las pruebas unitarias y de integración, los informes y la revisión cruzada del código.
 
 ## Metodología
 
-El proyecto se gestiona con Kanban en un tablero de GitHub Projects con cinco columnas (Backlog, Análisis/Diseño, En Progreso, Pruebas/Validación y Terminado) y un límite WIP de dos tareas por estado activo. El trabajo se organizó en siete etapas que siguen el ciclo crear, implementar y probar, y el avance se controla con siete hitos (H1 a H7) registrados en la Carta Gantt. Una tarea solo pasa a Terminado cuando sus pruebas se ejecutaron, el otro integrante revisó su código y su documentación está actualizada.
+El proyecto se gestionó con Kanban a partir de un backlog detallado de más de 30 actividades por fase, consolidado al cierre en un tablero de GitHub Projects con cinco columnas (Backlog, Análisis/Diseño, En Progreso, Pruebas/Validación y Terminado) y un límite WIP de dos tareas por estado activo. El trabajo se organizó en siete etapas que siguen el ciclo crear, implementar y probar, y el avance se controla con siete hitos (H1 a H7) registrados en la Carta Gantt. Una tarea solo pasa a Terminado cuando sus pruebas se ejecutaron, el otro integrante revisó su código y su documentación está actualizada.
 
 ## Estructura del repositorio
 
@@ -194,6 +186,10 @@ Capstone2026-TalosInforma/
 │   ├── Evidencias Grupales/        Informe de avance 2.4 e informe final 2.6
 │   ├── Evidencias Individuales/    Diarios 2.1 y autoevaluaciones 2.2 de cada integrante
 │   └── Evidencias Proyecto/        Presentación, Carta Gantt, documentación y evidencias del sistema
+├── Fase 3/
+│   ├── Evidencias Grupales/        Presentación final, video y evidencias del sistema (calibración, validación del NLP y Locust)
+│   └── Evidencias Individuales/    Diarios 3.1 y autoevaluaciones 3.2 de cada integrante
+├── herramientas/                   Script que crea el tablero de GitHub Projects
 ├── prototipo/                     Prototipo navegable del frontend
 ├── respaldos/                     Respaldo de la base de datos (backup_talos_db.sql)
 ├── talos-project/

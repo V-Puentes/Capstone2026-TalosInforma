@@ -1,11 +1,12 @@
 import json
+import os
 import random
 import time
 from datetime import datetime, timedelta, timezone
 from collector import load_sources, get_article_urls, permitido
 from extractor import extract_article_content
 
-VENTANA_HORAS = 48
+VENTANA_HORAS = int(os.getenv("VENTANA_HORAS", "48"))   # cuántas horas de historial se conservan
 
 
 def cargar_historial(path="raw_news.json"):
@@ -29,10 +30,13 @@ def cargar_historial(path="raw_news.json"):
 
 
 def run_scraper(limit_per_source=15):
-    previas = cargar_historial()
+    fuentes = load_sources("sources.json")
+    activos = {str(s["id"]) for s in fuentes}
+    previas = [a for a in cargar_historial() if str(a.get("medio_id")) in activos]
     vistas = {a["url"] for a in previas}
     nuevas, errores = [], []
-    for source in load_sources("sources.json"):
+    print(f"[+] {len(fuentes)} medios activos")
+    for source in fuentes:
         try:
             count = 0
             for url in get_article_urls(source):

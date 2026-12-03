@@ -11,9 +11,12 @@ HEADERS = {
     "Referer": "https://www.google.com/"
 }
 
-def load_sources(file_path: str = "sources.json") -> list:
+def load_sources(file_path: str = "sources.json", incluir_inactivos: bool = False) -> list:
+    """Lee los medios. Un medio con "activo": false en sources.json queda fuera de la recolección,
+    del agrupamiento y de la base, sin borrar su configuración."""
     with open(file_path, "r", encoding="utf-8") as f:
-        return json.load(f)
+        fuentes = json.load(f)
+    return fuentes if incluir_inactivos else [s for s in fuentes if s.get("activo", True)]
 
 NO_NOTICIA = re.compile(r"/(tag|tags|autor|autores|author|categoria|category|seccion|lista|page|pagina|buscar|search|video|videos|podcast|envivo|en-vivo)(/|$)", re.I)
 
@@ -69,11 +72,47 @@ def get_article_urls(source: dict) -> list:
         # es_noticia descarta menús, etiquetas, autores y sitios externos
         if len(urls) < MINIMO_URLS:
             recoger(soup.find_all("a", href=True))
+        # Tercer nivel: el feed RSS del medio (declarado en sources.json o anunciado en la página)
+        if len(urls) < MINIMO_URLS:
+            feeds = list(source.get("url_rss", []))
+            for tag in soup.find_all("link", attrs={"type": re.compile("rss|atom", re.I)}):
+                if tag.get("href"):
+                    feeds.append(urljoin(final, tag["href"]))
+            urls.update(urls_desde_rss(feeds, dominios))
 
     except Exception as e:
         print(f"[-] Excepción recolectando URLs de {source.get('nombre', '')}: {e}")
+        if source.get("url_rss"):
+            urls.update(urls_desde_rss(source["url_rss"], {urlparse(source["url_rss"][0]).netloc.removeprefix("www.")}))
 
     return list(urls)
+
+
+def urls_desde_rss(feeds, dominios) -> set:
+    """Lee feeds RSS o Atom y devuelve los enlaces de sus noticias que son del mismo medio."""
+    import xml.etree.ElementTree as ET
+    encontrados = set()
+    for feed in dict.fromkeys(feeds):          # sin repetir y en orden
+        try:
+            r = requests.get(feed, headers=HEADERS, timeout=10)
+            if r.status_code != 200:
+                continue
+            raiz = ET.fromstring(r.content)
+        except Exception:
+            continue
+        for item in raiz.iter():
+            etiqueta = item.tag.split("}")[-1]
+            if etiqueta == "item":
+                enlace = next((h.text for h in item if h.tag.split("}")[-1] == "link" and h.text), None)
+            elif etiqueta == "entry":
+                enlace = next((h.get("href") for h in item if h.tag.split("}")[-1] == "link" and h.get("href")), None)
+            else:
+                continue
+            if enlace and any(urlparse(enlace.strip()).netloc.endswith(d) for d in dominios):
+                encontrados.add(enlace.strip().split("#")[0])
+        if len(encontrados) >= MINIMO_URLS:
+            break
+    return encontrados
 
 from urllib.parse import urlparse
 from urllib.robotparser import RobotFileParser

@@ -34,6 +34,9 @@ Titular: {article.get("titulo", "")}
 Texto: {cuerpo}
 """
 def build_batch_prompt(articles):
+    """Versión 4: define el tono como la carga del titular (no la gravedad del hecho) y da
+    anclas para cada tramo de la escala de subjetividad. Se ajustó tras la validación manual,
+    donde la mayoría de los desacuerdos venían de confundir un hecho trágico con un titular negativo."""
     partes = []
     for i, a in enumerate(articles, 1):
         cuerpo = (a.get("cuerpo") or "")[:1500]
@@ -44,8 +47,21 @@ def build_batch_prompt(articles):
         "Para cada noticia entrega un objeto con:\n"
         "- n: el número de la noticia.\n"
         "- categoria: exactamente una de Política, Economía, Seguridad, Internacional, Sociedad u Otro.\n"
-        "- tono_titular: Positivo, Neutral o Negativo, según la carga del titular.\n"
-        "- subjetividad_score: entero de 1 (objetivo, datos duros) a 10 (altamente subjetivo, opinión).\n"
+        "- tono_titular: Positivo, Neutral o Negativo. Evalúa CÓMO está escrito el titular, no si el hecho es "
+        "bueno o malo.\n"
+        "  * Neutral: el titular informa un hecho de forma descriptiva, aunque el hecho sea grave o trágico "
+        "(por ejemplo, un accidente, un delito o una cifra contados sin juicios).\n"
+        "  * Negativo: el titular critica, acusa, cuestiona o ridiculiza a una persona o institución, la presenta "
+        "en conflicto o fracaso, o usa palabras con carga negativa (polémico, revés, escándalo, fracaso, crisis).\n"
+        "  * Positivo: el titular destaca un logro, un avance, un elogio o una buena noticia con palabras "
+        "valorativas positivas.\n"
+        "- subjetividad_score: entero de 1 a 10 según cuánto opina el medio en el texto:\n"
+        "  * 1-2: solo datos, cifras y hechos verificables, sin adjetivos valorativos.\n"
+        "  * 3-4: nota informativa con citas de fuentes; las opiniones son de los entrevistados, no del medio.\n"
+        "  * 5-6: el medio usa algunos adjetivos valorativos o elige un encuadre que favorece una postura.\n"
+        "  * 7-8: el medio interpreta, califica o toma partido en buena parte del texto.\n"
+        "  * 9-10: columna, editorial u opinión explícita.\n"
+        "  Las citas textuales de entrevistados NO cuentan como opinión del medio.\n"
         "- resumen_puntos: entre 1 y 3 frases breves con datos verificables de esa noticia.\n\n"
         "Responde con una lista JSON con exactamente un objeto por noticia, en el mismo orden.\n\n"
         + "\n\n".join(partes)

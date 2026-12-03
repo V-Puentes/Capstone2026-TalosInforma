@@ -57,6 +57,10 @@ def comparar():
         w = csv.writer(f)
         w.writerow(["n", "medio", "orientacion", "titular", "tono_modelo", "tono_manual", "coincide_tono",
                     "subjetividad_modelo", "subjetividad_manual", "diferencia_subjetividad"])
+        faltan = [r["n"] for r in filas if r["url"] not in modelo]
+        if faltan:
+            print(f"[!] Sin análisis actual para las filas n = {', '.join(faltan)}; se comparan las demás.")
+        filas = [r for r in filas if r["url"] in modelo]
         for r in filas:
             a = modelo[r["url"]]
             ok = a["tono_titular"] == r["tono_manual"].strip().capitalize()

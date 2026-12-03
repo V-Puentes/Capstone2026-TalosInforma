@@ -10,6 +10,7 @@ const POR_PAGINA = 12;
 
 export default function FeedPage() {
   const { datos, error, lento, cargando, reintentar } = useApi(() => api.feed(), "feed");
+  const { datos: medios } = useApi(() => api.medios(), "medios");
   const [categoria, setCategoria] = useState<string | null>(null);
   const [soloVarios, setSoloVarios] = useState(false);
   const [visibles, setVisibles] = useState(POR_PAGINA);
@@ -36,7 +37,7 @@ export default function FeedPage() {
       <section className="mb-6">
         <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">Un mismo hecho, distintas coberturas</h1>
         <p className="mt-2 max-w-2xl text-gray-600">
-          Talos agrupa las noticias de 21 medios chilenos por hecho y muestra cómo se reparte su cobertura entre medios de
+          Talos agrupa las noticias de {medios ? `${medios.length} ` : ""}medios chilenos por hecho y muestra cómo se reparte su cobertura entre medios de
           izquierda, centro y derecha. Elige un hecho para comparar sus titulares, su tono y su subjetividad.
         </p>
         {datos && (
